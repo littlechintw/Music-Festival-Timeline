@@ -36,4 +36,10 @@ export const ARTIST_ALIASES = [
   { canonical: '鄭宜農 Enno Cheng', aliases: ['鄭宜農'] },
   { canonical: '隨性 Random', aliases: ['隨性Random', '隨性'] },
   { canonical: '黃宇寒 Han', aliases: ['黃宇寒'] },
+  { canonical: '傻子與白痴 Fool and Idiot', aliases: ['傻子與白痴'] },
+  { canonical: '無妄合作社 No-nonsense Collective', aliases: ['無妄合作社'] },
+  { canonical: '白安 Ann', aliases: ['白安'] },
+  { canonical: '烈鷹 LieYing', aliases: ['烈鷹'] },
+  { canonical: '粗大Band Thick Big Band', aliases: ['粗大 Band', '粗大Band'] },
+  { canonical: '青虫aoi', aliases: ['青虫 aoi'] },
 ];
