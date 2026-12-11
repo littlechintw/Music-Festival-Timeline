@@ -14,9 +14,14 @@
 // - periodicsync('festival-data-sync')：背景重抓 festival index。
 // - notificationclick：把使用者帶回 PWA（或 focus 現有 tab）。
 
-import { precacheAndRoute, cleanupOutdatedCaches, createHandlerBoundToURL } from 'workbox-precaching';
+import {
+  precacheAndRoute,
+  cleanupOutdatedCaches,
+  createHandlerBoundToURL,
+  matchPrecache,
+} from 'workbox-precaching';
 import { registerRoute, NavigationRoute } from 'workbox-routing';
-import { CacheFirst, StaleWhileRevalidate } from 'workbox-strategies';
+import { CacheFirst, NetworkFirst, StaleWhileRevalidate } from 'workbox-strategies';
 import { ExpirationPlugin } from 'workbox-expiration';
 import { CacheableResponsePlugin } from 'workbox-cacheable-response';
 
@@ -33,6 +38,28 @@ const FONT_CACHE = 'app-fonts';
 const PRECACHE_MANIFEST = (self.__WB_MANIFEST || []).filter(
   (/** @type {{url: string}} */ entry) => !entry.url.endsWith('manifest.webmanifest')
 );
+
+// 0) 音樂祭索引：NetworkFirst，而且要註冊在 precacheAndRoute「之前」（先註冊的 route 先比對）。
+//    index.json 仍留在 precache 當離線保底，但若讓 precache 接手就是 cache-first：
+//    新增一場活動後，使用者要等新 SW 下載完、按下「立即更新」才看得到。
+//    改成先問網路，資料更新就不必綁在 App 版本更新上；
+//    網路失敗或 3 秒沒回應（現場訊號差）→ 上次成功的 runtime cache → precache 版本。
+const FESTIVAL_INDEX_PATH = '/festivals/index.json';
+registerRoute(
+  ({ url, request }) =>
+    url.origin === self.location.origin &&
+    url.pathname === FESTIVAL_INDEX_PATH &&
+    request.method === 'GET',
+  new NetworkFirst({
+    cacheName: FESTIVAL_DATA_CACHE,
+    networkTimeoutSeconds: 3,
+    plugins: [
+      new CacheableResponsePlugin({ statuses: [200] }),
+      { handlerDidError: async () => (await matchPrecache(FESTIVAL_INDEX_PATH)) || undefined },
+    ],
+  })
+);
+
 precacheAndRoute(PRECACHE_MANIFEST);
 
 // 舊版本的 precache 換版本後就清掉，避免 quota 卡住。

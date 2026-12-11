@@ -17,7 +17,7 @@
 Build 時就決定的「絕對要存」清單，使用者第一次造訪 app 安裝完 SW 後就會抓完。`vite.config.js` 用 injectManifest 模式，自訂 SW 在 `src/pwa/sw.js`。Precache manifest 由兩部分組成：
 
 1. `globPatterns: ['**/*.{js,css,html,ico,png,svg}']` — app shell（程式碼、CSS、icon）。**刻意不含 `manifest.webmanifest`**：Chrome 會定期重抓 manifest 比對已安裝 App 的名稱／圖示，SW 若回舊快取會讓使用者反覆看到「圖示已更新」的確認框；已安裝的 App 離線時不需要 manifest。
-2. `additionalManifestEntries` — 只有 `festivals/index.json`（revision 用 `indexHash`）。
+2. `additionalManifestEntries` — 只有 `festivals/index.json`（revision 用 `indexHash`）。這份只當**離線保底**：實際請求由下表的 NetworkFirst route 先接（註冊在 `precacheAndRoute` 之前），否則索引會是 cache-first，新增活動後要等使用者按「立即更新」換 SW 才看得到。
 
 **活動 JSON 一律不 precache。** 要下載哪些由執行期規則決定（見第 3 節），這樣使用者在設定頁移除的資料才不會被 SW 在下次安裝時硬塞回來。
 
@@ -27,6 +27,7 @@ Precache 沒命中的請求進入 runtime route，依資源類型分別處理：
 
 | 路徑 | 策略 | Cache 名稱 | 設定 |
 |------|------|-----------|------|
+| `/festivals/index.json` | NetworkFirst（3 秒逾時 → runtime cache → precache） | `festival-data` | 資料更新不綁 App 版本更新 |
 | `/festivals/*.json`（precache 沒命中的：archived、手動存離線） | StaleWhileRevalidate | `festival-data` | 50 entries, 180 天 |
 | `request.destination === 'image'`（`/festivals/`、`/icon-`、跨域圖片） | CacheFirst | `festival-images` | 80 entries, 60 天 |
 | Google Fonts（`fonts.googleapis.com` / `fonts.gstatic.com`） | StaleWhileRevalidate | `app-fonts` | 30 entries, 1 年 |
