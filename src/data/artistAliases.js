@@ -63,4 +63,7 @@ export const ARTIST_ALIASES = [
   { canonical: '應聲倒地', aliases: ['比賽6 - 應聲倒地'] },
   { canonical: 'The Broken Flowers 碎紙花', aliases: ['碎紙花'] },
   { canonical: '旅人 Traveller', aliases: ['旅人'] },
+  { canonical: '畫室 The WLTZ', aliases: ['畫室'] },
+  { canonical: 'イルカポリス海豚刑警', aliases: ['海豚刑警', 'イルカポリス 海豚刑警'] },
+  { canonical: 'Jazzweed.芥子草', aliases: ['比賽7 - Jazzweed.芥子草'] },
 ];
